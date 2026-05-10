@@ -1,0 +1,310 @@
+<?php
+require_once 'config.php';
+$sent = false;
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name    = trim($_POST['name'] ?? '');
+    $phone   = trim($_POST['phone'] ?? '');
+    $subject = trim($_POST['subject'] ?? '');
+    $message = trim($_POST['message'] ?? '');
+
+    if ($name && $phone && $message) {
+        // Build WhatsApp message and redirect
+        $wa_msg = "New Contact from Sohaib Forex Website\n\nName: $name\nPhone: $phone\nSubject: $subject\nMessage: $message";
+        $wa_link = WA_URL . '?text=' . rawurlencode($wa_msg);
+        header('Location: ' . $wa_link);
+        exit;
+    } else {
+        $error = 'Please fill in Name, Phone, and Message fields.';
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Sohaib Forex</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--black:#000;--dark:#0d0d0d;--d2:#111;--d3:#1a1a1a;--d4:#222;--gold:#D4AF37;--gold-l:#F0C060;--gold-d:#9A7B1C;--white:#fff;--gray:#888;--light:#ccc}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--white);font-family:'Inter',sans-serif;overflow-x:hidden}a{text-decoration:none;color:inherit}
+.navbar{position:fixed;top:0;width:100%;z-index:1000;background:rgba(0,0,0,.92);border-bottom:1px solid rgba(212,175,55,.2);backdrop-filter:blur(10px)}
+.navbar.scrolled{background:#000;border-bottom-color:var(--gold)}
+.nav-inner{max-width:1200px;margin:auto;padding:0 24px;height:70px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;letter-spacing:2px}.logo span{color:var(--gold)}
+.nav-links{list-style:none;display:flex;gap:8px;align-items:center}
+.nav-links a{padding:8px 16px;border-radius:4px;font-size:.9rem;font-weight:600;transition:.3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--gold);transition:.3s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}.nav-links a:hover::after,.nav-links a.active::after{width:60%}
+.nav-cta{padding:8px 20px!important;background:var(--gold)!important;color:#000!important;border-radius:6px!important;font-weight:700!important}
+.nav-cta:hover{background:var(--gold-l)!important}.nav-cta::after{display:none!important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.hamburger span{width:24px;height:2px;background:var(--gold);transition:.3s;display:block}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+.page-hero{padding:140px 24px 80px;background:radial-gradient(ellipse at center,rgba(212,175,55,.06) 0%,transparent 70%),var(--dark);text-align:center;border-bottom:1px solid rgba(212,175,55,.1)}
+.page-hero .tag{display:inline-block;color:var(--gold);font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.page-hero h1{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:900;margin-bottom:16px}.page-hero h1 span{color:var(--gold)}
+.page-hero p{color:var(--light);font-size:1.05rem;max-width:600px;margin:0 auto;line-height:1.7}
+
+.section{padding:90px 24px}
+.section-inner{max-width:1200px;margin:auto}
+
+/* Contact Layout */
+.contact-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:48px;align-items:start}
+.contact-info-panel{display:flex;flex-direction:column;gap:20px}
+.contact-box{background:var(--d2);border:1px solid rgba(212,175,55,.2);border-radius:14px;padding:28px;transition:.3s}
+.contact-box:hover{border-color:rgba(212,175,55,.5)}
+.contact-box-header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.cb-icon{width:48px;height:48px;background:rgba(212,175,55,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--gold)}
+.cb-title{font-size:1rem;font-weight:700}
+.cb-sub{font-size:.8rem;color:var(--gray)}
+.cb-val{color:var(--light);font-size:.95rem;line-height:1.6}
+.cb-link{color:var(--gold);font-weight:600;display:inline-flex;align-items:center;gap:6px;margin-top:8px;transition:.3s;font-size:.9rem}
+.cb-link:hover{color:var(--gold-l)}
+.wa-big{background:linear-gradient(135deg,rgba(37,211,102,.1),rgba(37,211,102,.05));border-color:rgba(37,211,102,.3)}
+.wa-big:hover{border-color:rgba(37,211,102,.6)}
+.wa-big .cb-icon{background:rgba(37,211,102,.1);color:#25d366}
+.wa-big .cb-link{color:#25d366}
+.wa-big .cb-link:hover{color:#4caf50}
+
+/* Contact Form */
+.contact-form-panel{background:var(--d2);border:1px solid rgba(212,175,55,.2);border-radius:16px;padding:40px}
+.form-title{font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:8px}
+.form-sub{color:var(--gray);font-size:.88rem;margin-bottom:28px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.85rem;color:var(--light);margin-bottom:8px;font-weight:600}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--d3);border:1px solid rgba(212,175,55,.2);border-radius:8px;padding:13px 16px;color:var(--white);font-size:.9rem;font-family:inherit;transition:.3s;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
+.form-group select option{background:var(--d3);color:var(--white)}
+.form-group textarea{resize:vertical;min-height:140px}
+.btn-gold{padding:14px 32px;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#000;font-weight:700;border-radius:8px;font-size:.95rem;transition:.3s;display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;width:100%;justify-content:center}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(212,175,55,.4)}
+.form-note{text-align:center;color:var(--gray);font-size:.8rem;margin-top:12px}
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:.9rem}
+.alert-err{background:rgba(244,67,54,.1);border:1px solid rgba(244,67,54,.3);color:#f44336}
+
+/* FAQ */
+.faq-sec{background:var(--d3)}
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:52px}
+.faq-item{background:var(--d2);border:1px solid rgba(212,175,55,.15);border-radius:12px;overflow:hidden}
+.faq-q{padding:20px 24px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.95rem;transition:.3s}
+.faq-q:hover{color:var(--gold)}
+.faq-q i{color:var(--gold);transition:.3s;flex-shrink:0}
+.faq-item.open .faq-q{color:var(--gold);border-bottom:1px solid rgba(212,175,55,.1)}
+.faq-item.open .faq-q i{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:.3s}
+.faq-a-inner{padding:20px 24px;color:var(--gray);font-size:.9rem;line-height:1.7}
+.faq-item.open .faq-a{max-height:200px}
+
+footer{background:#000;border-top:1px solid rgba(212,175,55,.2);padding:60px 24px 24px}
+.footer-inner{max-width:1200px;margin:auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+.footer-brand p{color:var(--gray);font-size:.88rem;line-height:1.7;margin:16px 0 20px}
+.social-links{display:flex;gap:12px}
+.social-links a{width:38px;height:38px;background:var(--d3);border:1px solid rgba(212,175,55,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gray);transition:.3s}
+.social-links a:hover{background:var(--gold);color:#000}
+.footer-col h4{color:var(--white);font-size:.95rem;font-weight:700;margin-bottom:20px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,.2)}
+.footer-col ul{list-style:none}.footer-col ul li{margin-bottom:10px}
+.footer-col ul li a{color:var(--gray);font-size:.88rem;transition:.3s}.footer-col ul li a:hover{color:var(--gold)}
+.footer-contact-item{display:flex;gap:10px;align-items:center;margin-bottom:12px;color:var(--gray);font-size:.88rem}
+.footer-contact-item i{color:var(--gold);width:16px}
+.footer-bottom{border-top:1px solid rgba(212,175,55,.1);padding-top:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-bottom p{color:var(--gray);font-size:.8rem}
+.footer-disclaimer{color:rgba(136,136,136,.6);font-size:.75rem;text-align:center;margin-top:8px}
+
+.sec-tag{display:inline-block;color:var(--gold);font-size:.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.5rem,2.5vw,2rem);font-weight:900;margin-bottom:16px}.sec-title span{color:var(--gold)}
+
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .nav-links{position:fixed;top:70px;left:0;right:0;background:#000;flex-direction:column;padding:24px;gap:4px;transform:translateY(-110%);transition:.3s;border-bottom:1px solid rgba(212,175,55,.2)}
+  .nav-links.open{transform:translateY(0)}.nav-links a{padding:14px 16px;border-radius:8px;display:block}
+  .contact-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .faq-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.php" class="logo">SOHAIB<span>FOREX</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.php">Home</a></li>
+      <li><a href="about.php">About</a></li>
+      <li><a href="services.php">Services</a></li>
+      <li><a href="ea-products.php">EA Products</a></li>
+      <li><a href="contact.php" class="active">Contact</a></li>
+      <li><a href="<?= WA_URL ?>" target="_blank" class="nav-cta"><i class="fab fa-whatsapp"></i> WhatsApp</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <span class="tag">Get In Touch</span>
+  <h1>Contact <span>Us</span></h1>
+  <p>Have a question or want to get started? Reach out via WhatsApp for the fastest response — we're available 24/7.</p>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <!-- Info Panel -->
+      <div class="contact-info-panel">
+        <div class="contact-box wa-big">
+          <div class="contact-box-header">
+            <div class="cb-icon"><i class="fab fa-whatsapp"></i></div>
+            <div><div class="cb-title">WhatsApp (Fastest)</div><div class="cb-sub">Recommended — replies within minutes</div></div>
+          </div>
+          <div class="cb-val">For the fastest response, contact us on WhatsApp. We're online 24 hours a day, 7 days a week.</div>
+          <a href="<?= WA_URL ?>?text=<?= rawurlencode('Hi Sohaib, I have a question about your services.') ?>" target="_blank" class="cb-link"><i class="fab fa-whatsapp"></i> Open WhatsApp Chat</a>
+        </div>
+        <div class="contact-box">
+          <div class="contact-box-header">
+            <div class="cb-icon"><i class="fas fa-phone"></i></div>
+            <div><div class="cb-title">Phone / Call</div><div class="cb-sub">Direct phone contact</div></div>
+          </div>
+          <div class="cb-val"><?= e(PHONE) ?></div>
+          <a href="tel:<?= e(PHONE) ?>" class="cb-link"><i class="fas fa-phone"></i> Call Now</a>
+        </div>
+        <div class="contact-box">
+          <div class="contact-box-header">
+            <div class="cb-icon"><i class="fas fa-clock"></i></div>
+            <div><div class="cb-title">Support Hours</div><div class="cb-sub">We're always available</div></div>
+          </div>
+          <div class="cb-val">24 hours / 7 days a week<br>Including weekends and holidays</div>
+        </div>
+        <div class="contact-box">
+          <div class="contact-box-header">
+            <div class="cb-icon"><i class="fas fa-bolt"></i></div>
+            <div><div class="cb-title">Response Time</div><div class="cb-sub">Average response</div></div>
+          </div>
+          <div class="cb-val">WhatsApp: &lt; 5 minutes<br>Phone: Immediate</div>
+        </div>
+      </div>
+
+      <!-- Form Panel -->
+      <div class="contact-form-panel">
+        <div class="form-title">Send a Message</div>
+        <div class="form-sub">Fill out the form below and we'll redirect you to WhatsApp with your message pre-filled.</div>
+        <?php if($error): ?>
+          <div class="alert alert-err"><i class="fas fa-exclamation-circle"></i> <?= e($error) ?></div>
+        <?php endif; ?>
+        <form method="POST" action="">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Your Name *</label>
+              <input type="text" name="name" placeholder="e.g. Ahmed Khan" value="<?= e($_POST['name']??'') ?>" required>
+            </div>
+            <div class="form-group">
+              <label>Phone / WhatsApp *</label>
+              <input type="text" name="phone" placeholder="+92 xxx xxxxxxx" value="<?= e($_POST['phone']??'') ?>" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Subject</label>
+            <select name="subject">
+              <option value="General Inquiry">General Inquiry</option>
+              <option value="EA Products">EA Products</option>
+              <option value="Forex Signals">Forex Signals</option>
+              <option value="Copy Trading">Copy Trading</option>
+              <option value="VPS Setup">VPS Setup</option>
+              <option value="Training">Training & Mentorship</option>
+              <option value="Custom EA">Custom EA Development</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message *</label>
+            <textarea name="message" placeholder="Tell us how we can help you..." required><?= e($_POST['message']??'') ?></textarea>
+          </div>
+          <button type="submit" class="btn-gold"><i class="fab fa-whatsapp"></i> Send via WhatsApp</button>
+          <p class="form-note">Clicking send will open WhatsApp with your message pre-filled</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section faq-sec">
+  <div class="section-inner">
+    <div style="text-align:center">
+      <span class="sec-tag">FAQ</span>
+      <h2 class="sec-title">Common <span>Questions</span></h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q">How do I install an EA? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a"><div class="faq-a-inner">After purchase, we provide full installation support via WhatsApp. We guide you step-by-step through MT4/MT5 setup, or we can do it remotely if you grant screen access.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Which brokers work with your EAs? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a"><div class="faq-a-inner">Our EAs work with any MT4/MT5 compatible broker. We recommend ECN/STP brokers with low spreads like ICMarkets, Exness, or FBS for best results.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What is the minimum account size? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a"><div class="faq-a-inner">Most of our EAs can run on accounts starting from $100. However, for optimal risk management, we recommend $500+ for most strategies. Contact us for details on each product.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do you offer refunds? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a"><div class="faq-a-inner">We offer product demonstrations and backtesting results before purchase. Due to the digital nature of EAs, refunds are not available after delivery. Contact us before buying for any questions.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do I receive updates for my EA? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a"><div class="faq-a-inner">All EA purchases include lifetime updates. When we release new versions, you'll be notified via the WhatsApp group and the update will be sent to you directly.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I run EAs on multiple accounts? <i class="fas fa-chevron-down"></i></div>
+        <div class="faq-a"><div class="faq-a-inner">Standard licenses are for one account. Multi-account licenses are available at a discounted rate. Contact us to discuss your requirements.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.php" class="logo" style="font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:900;display:block;margin-bottom:0">SOHAIB<span style="color:var(--gold)">FOREX</span></a>
+        <p>Professional forex trading solutions for serious traders worldwide.</p>
+        <div class="social-links"><a href="<?= WA_URL ?>" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="tel:<?= PHONE ?>"><i class="fas fa-phone"></i></a></div>
+      </div>
+      <div class="footer-col"><h4>Quick Links</h4><ul><li><a href="index.php">Home</a></li><li><a href="about.php">About</a></li><li><a href="services.php">Services</a></li><li><a href="ea-products.php">EA Products</a></li><li><a href="contact.php">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Services</h4><ul><li><a href="services.php">EA Robots</a></li><li><a href="services.php">Forex Signals</a></li><li><a href="services.php">Copy Trading</a></li><li><a href="services.php">VPS Setup</a></li><li><a href="services.php">Training</a></li></ul></div>
+      <div class="footer-col"><h4>Contact</h4>
+        <div class="footer-contact-item"><i class="fab fa-whatsapp"></i><a href="<?= WA_URL ?>" target="_blank" style="color:var(--gray)"><?= PHONE ?></a></div>
+        <div class="footer-contact-item"><i class="fas fa-clock"></i><span>24/7 Support</span></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© <?= date('Y') ?> Sohaib Forex. All rights reserved.</p><a href="admin/index.php" style="color:rgba(136,136,136,.4);font-size:.75rem">Admin</a></div>
+    <p class="footer-disclaimer">⚠ Trading forex involves significant risk. Past performance is not indicative of future results.</p>
+  </div>
+</footer>
+<script>
+window.addEventListener('scroll',()=>document.getElementById('navbar').classList.toggle('scrolled',scrollY>50));
+const ham=document.getElementById('hamburger'),nav=document.getElementById('navLinks');
+ham.addEventListener('click',()=>{ham.classList.toggle('open');nav.classList.toggle('open')});
+// FAQ accordion
+document.querySelectorAll('.faq-q').forEach(q=>{
+  q.addEventListener('click',()=>{
+    const item=q.closest('.faq-item');
+    const wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!wasOpen)item.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>
